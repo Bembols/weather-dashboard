@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether — Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="bg-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">⬡</span>
+          <span class="logo-text">Aether</span>
+        </div>
+        <p class="tagline">Weather Dashboard</p>
+      </div>
+    </header>
+
+    <!-- Search -->
+    <section class="search-section">
+      <div class="search-wrapper">
+        <div class="search-box">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search for a city..." autocomplete="off" />
+          <button id="searchBtn">Search</button>
+        </div>
+        <div id="suggestions" class="suggestions hidden">
+          <div class="suggestions-header">
+            <span id="suggestionsLabel">Suggested cities</span>
+            <span class="suggestions-hint">↑↓ navigate &nbsp;·&nbsp; Enter select &nbsp;·&nbsp; Esc close</span>
+          </div>
+          <ul id="suggestionsList" class="suggestions-list"></ul>
+        </div>
+      </div>
+      <div id="errorMsg" class="error-msg hidden">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errorText">City not found.</span>
+      </div>
+    </section>
+
+    <!-- Loader -->
+    <div id="loader" class="loader hidden">
+      <div class="spinner"></div>
+      <p>Fetching weather data…</p>
+    </div>
+
+    <!-- Dashboard -->
+    <main id="dashboard" class="dashboard hidden">
+
+      <!-- Hero -->
+      <div class="hero-card">
+        <div class="hero-main">
+          <div class="hero-location">
+            <h1 id="cityName" class="city-name"></h1>
+            <p id="countryDate" class="country-date"></p>
+          </div>
+          <div class="hero-temp-row">
+            <span id="tempValue" class="temp-value"></span>
+            <div class="temp-meta">
+              <div class="unit-toggle">
+                <button class="unit-btn active" id="btnC" onclick="switchUnit('C')">°C</button>
+                <span class="unit-sep">/</span>
+                <button class="unit-btn" id="btnF" onclick="switchUnit('F')">°F</button>
+              </div>
+              <p id="weatherDesc" class="weather-desc"></p>
+              <p class="feels-like">Feels like <strong id="feelsLike"></strong></p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-icon-wrap">
+          <div id="weatherIconLarge" class="weather-icon-large"></div>
+          <span class="weather-badge" id="weatherBadge"></span>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-icon">💧</span>
+            <span class="stat-label">Humidity</span>
+          </div>
+          <span class="stat-value" id="humidity"></span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" id="humidityBar"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-icon">💨</span>
+            <span class="stat-label">Wind Speed</span>
+          </div>
+          <span class="stat-value" id="windSpeed"></span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-icon">👁</span>
+            <span class="stat-label">Visibility</span>
+          </div>
+          <span class="stat-value" id="visibility"></span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-icon">🌡️</span>
+            <span class="stat-label">Pressure</span>
+          </div>
+          <span class="stat-value" id="pressure"></span>
+        </div>
+      </div>
+
+      <!-- Sunrise / Sunset -->
+      <div class="sun-card">
+        <div class="sun-item">
+          <span class="sun-emoji">🌅</span>
+          <div class="sun-text">
+            <span class="sun-label">Sunrise</span>
+            <span class="sun-time" id="sunrise"></span>
+          </div>
+        </div>
+        <div class="sun-arc-wrap">
+          <svg viewBox="0 0 200 80" class="arc-svg" preserveAspectRatio="none">
+            <path d="M 10 75 Q 100 5 190 75" stroke="rgba(255,200,60,0.3)" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+            <circle id="sunDot" cx="100" cy="5" r="7" fill="#FFCC40"/>
+          </svg>
+        </div>
+        <div class="sun-item sun-item-right">
+          <span class="sun-emoji">🌇</span>
+          <div class="sun-text">
+            <span class="sun-label">Sunset</span>
+            <span class="sun-time" id="sunset"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forecast -->
+      <div class="forecast-section">
+        <h2 class="section-label">5-Day Forecast</h2>
+        <div class="forecast-grid" id="forecastGrid"></div>
+      </div>
+
+    </main>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="empty-state">
+      <div class="empty-emoji">🌤️</div>
+      <h2>Search for a city</h2>
+      <p>Type any city name above to get live weather data.</p>
+    </div>
+
+    <footer class="footer">
+      Powered by <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
